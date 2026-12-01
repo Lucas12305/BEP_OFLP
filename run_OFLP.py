@@ -1,13 +1,8 @@
-#!/usr/bin/env python
-# coding: utf-8
-
-# # Running the obnoxious facility location problem
-# This document contains the code to run an instance from the command line, see run.sh.
-# The definitions are the ones from Running.ipynb, together with the plot of the solution and a main that reads the command line.
 import re
 import sys
 import math
 import time
+import signal
 import argparse
 from pathlib import Path
 import numpy as np
@@ -36,7 +31,45 @@ def add_seperator(model, var_x : list, var_y : list, circles : list, root_hulls 
     model.includeSepa(sepa, "hull_sepa", "Constraints of the convex hull of the feasible region", priority=1000, freq=1)
     return None
 
-def print_summary(OFP, instance : dict, total_time : float, settings : str) -> None:
+class TimeUp(Exception):
+    '''
+    This is raised in the Python code when the time limit of the whole run is over.
+    '''
+    pass
+
+
+def time_is_up(signum, frame) -> None:
+    raise TimeUp()
+
+
+def set_alarm(deadline : float | None) -> None:
+    '''
+    Makes sure that TimeUp is raised in the Python code when the deadline is over, a deadline of None turns the alarm off.
+    SCIP can not be interrupted in this way, so the alarm is turned off from the moment that SCIP starts and SCIP gets its own time limit.
+    '''
+    if not hasattr(signal, "SIGALRM"):
+        return None
+    if deadline is None:
+        signal.setitimer(signal.ITIMER_REAL, 0)
+    else:
+        signal.setitimer(signal.ITIMER_REAL, max(deadline - time.perf_counter(), 1e-3))
+    return None
+
+
+def optimize_with_deadline(model, deadline : float) -> None:
+    '''
+    Solves the model with the time that is left until the deadline as time limit of SCIP.
+    '''
+    remaining = deadline - time.perf_counter()
+    if remaining <= 0:
+        raise TimeUp()
+    model.setParam('limits/time', remaining)
+    set_alarm(None)
+    model.optimize()
+    return None
+
+
+def print_summary(OFP, instance : dict, total_time : float, settings : str, progress : dict) -> None:
     '''
     A short summary at the end, so that the result is easy to find in the text file.
     '''
@@ -53,18 +86,89 @@ def print_summary(OFP, instance : dict, total_time : float, settings : str) -> N
         print(f"Radius sqrt(L): {np.sqrt(L)}")
         for i, f in enumerate(facility_points):
             print(f"Facility {i}: x = {f[0]}, y = {f[1]}")
+    print_progress(progress)
     print("=" * 60, flush=True)
     return None
 
 
-def run(instance : dict, mode: int, plot : bool = False, plot_file : str = None, presolve_limit : float = 1000, time_limit : float = None, precutting : int = 0, seperator : int = 0, update : int = 0) -> None:
+def print_progress(progress : dict) -> None:
+    '''
+    Prints how far the run has come, the lines are used by run_all.sh for the csv file.
+    '''
+    print(f"Nodes: {progress['nodes']}")
+    if progress['total'] is not None:
+        print(f"Subproblems: {progress['done']} of {progress['total']}")
+    if progress['gap'] is not None:
+        print(f"Gap: {progress['gap']}")
+    return None
+
+
+def print_timeout(instance : dict, total_time : float, settings : str, progress : dict) -> None:
+    '''
+    The summary when the time limit of the whole run is over, it says how far the run has come.
+    '''
+    model = progress['model']
+    if model is not None and 9 <= model.getStage() <= 11: # The model has been (partly) solved, so we can read it
+        progress['nodes'] += model.getNNodes()
+        progress['gap'] = model.getGap()
+        solution = AL.get_solution(model, instance)
+        if solution is not None and solution[1] > progress['best_L']:
+            progress['best_L'] = solution[1]
+    print("=" * 60)
+    print("Summary")
+    print(f"Facilities: {instance['facilities']}, communities: {len(instance['communities'])}, {settings}")
+    print(f"Status: timelimit, total time: {total_time:.2f} s")
+    print(f"The time limit was reached while: {progress['phase']}")
+    if progress['best_L'] is None:
+        print("No solution was found, not even the initial solution.")
+    else:
+        print(f"Objective L (squared distance): {progress['best_L']}")
+        print(f"Radius sqrt(L): {np.sqrt(progress['best_L'])}")
+    print_progress(progress)
+    print("=" * 60, flush=True)
+    return None
+
+
+def run(instance : dict, mode: int, plot : bool = False, plot_file : str = None, presolve_limit : float = 1000, time_limit : float = 3600, precutting : int = 0, seperator : int = 0, update : int = 0, start : float = None) -> None:
     '''
     This functions runs our program
     :param instance: The instance that we want to solve, as given by read_instance.
     :param mode: This is either 0 or 1 and it denotes the methods to make the hull, 0 is LP, and 1 is GS.
     :param plot: This is a bool which turns on or off the plot of the solution.
     :param plot_file: If this is given the plot is saved to this file instead of shown.
-    :param time_limit: The time limit for SCIP in seconds, when it is None there is no limit.
+    :param time_limit: The time limit in seconds for everything, so also for the initial solution and for making the hulls. When it is over we stop and say how far we have come.
+    :param precutting: This is either 0 or 1, 0 is off and 1 is on.
+    :param seperator: This is either 0 or 1, 0 is off and 1 is on. When it is on the hull only gets added as constraints that the LP solution violates.
+    :param update: 0 does not update the hull during the process, 1 makes the hull again from scratch (LP or GS) with the new bounds, 2 cuts the hull of the last node (only GS).
+    :param start: The time (time.perf_counter()) at which the program started, by default this is the moment that run is called.
+    '''
+    assert update in (0, 1) or mode == 1, "Updating from the last hull is only possible with GS (mode 1)."
+    if start is None:
+        start = time.perf_counter()
+    deadline = start + time_limit
+    settings = f"mode: {mode}, precutting: {precutting}, seperator: {seperator}, update: {update}"
+    # How far we have come, this is used for the summary when the time is over
+    progress = {'phase': 'making the initial solution', 'model': None, 'best_L': None, 'nodes': 0, 'gap': None, 'done': None, 'total': None}
+    if hasattr(signal, "SIGALRM"):
+        signal.signal(signal.SIGALRM, time_is_up)
+    set_alarm(deadline)
+    try:
+        run_steps(instance, mode, plot, plot_file, precutting, seperator, update, start, deadline, settings, progress)
+    except TimeUp:
+        set_alarm(None)
+        print_timeout(instance, time.perf_counter() - start, settings, progress)
+    finally:
+        set_alarm(None)
+    return None
+
+
+def run_steps(instance : dict, mode: int, plot : bool, plot_file : str, precutting : int, seperator : int, update : int, start : float, deadline : float, settings : str, progress : dict) -> None:
+    '''
+    This functions runs our program
+    :param instance: The instance that we want to solve, as given by read_instance.
+    :param mode: This is either 0 or 1 and it denotes the methods to make the hull, 0 is LP, and 1 is GS.
+    :param plot: This is a bool which turns on or off the plot of the solution.
+    :param plot_file: If this is given the plot is saved to this file instead of shown.
     :param precutting: This is either 0 or 1, 0 is off and 1 is on.
     :param seperator: This is either 0 or 1, 0 is off and 1 is on. When it is on the hull only gets added as constraints that the LP solution violates.
     :param update: 0 does not update the hull during the process, 1 makes the hull again from scratch (LP or GS) with the new bounds, 2 cuts the hull of the last node (only GS).
@@ -76,12 +180,12 @@ def run(instance : dict, mode: int, plot : bool = False, plot_file : str = None,
     min_FF_dist = instance['ff_sq_bounds'][0]
     communities = instance['communities']
     Init_sol = PC.create_init_sol(facilities, communities, x_lb, x_ub, y_lb, y_ub, min_FF_dist)
+    progress['best_L'] = Init_sol[0] ** 2
+    progress['phase'] = 'making the hull'
     circles = []
     for i in communities:
         circles.append([i[0], i[1], Init_sol[0]])
-    settings = f"mode: {mode}, precutting: {precutting}, seperator: {seperator}, update: {update}"
     solutions = IO.generate_points(x_lb, x_ub, y_lb, y_ub)
-    start = time.perf_counter()
 
 
     if precutting == 0:
@@ -97,11 +201,14 @@ def run(instance : dict, mode: int, plot : bool = False, plot_file : str = None,
                 root_hull = list(IO.feas_region_box_GS(x_lb, x_ub, y_lb, y_ub, circles))
             all_vars = OFP.getVars()
             add_seperator(OFP, all_vars[:facilities], all_vars[facilities:2 * facilities], circles, [root_hull], mode, seperator, update)
-        OFP.setParam('limits/time', 3600 if time_limit is None else time_limit)
-        OFP.optimize()
+        progress['phase'] = 'solving with SCIP'
+        progress['model'] = OFP
+        optimize_with_deadline(OFP, deadline)
+        progress['nodes'] = OFP.getNNodes()
+        progress['gap'] = OFP.getGap()
         OFP.printStatistics()
         OFP.printBestSol()
-        print_summary(OFP, instance, time.perf_counter() - start, settings)
+        print_summary(OFP, instance, time.perf_counter() - start, settings, progress)
         if plot == True:
             PLOT.plot_solution(OFP, instance, plot_file)
         return None
@@ -116,9 +223,11 @@ def run(instance : dict, mode: int, plot : bool = False, plot_file : str = None,
             subsets_of_points, not_used_points = IO.feas_region_box_GS_cutting(x_lb, x_ub, y_lb, y_ub, circles)
             root_hulls = [[subsets_of_points[h], not_used_points[h]] for h in range(len(subsets_of_points))]
         poss_places = len(subsets_of_points)
+        progress['phase'] = 'making the combinations of the hulls'
         subproblems_combinations = PC.combinations(facilities, poss_places, subsets_of_points, min_FF_dist, x_lb, x_ub, y_lb, y_ub)
         best_found_sol = Init_sol[0] ** 2
         index_bfs = [-1]
+        progress['total'], progress['done'] = len(subproblems_combinations), 0
 
         # We now want to create all of the subproblem
         print(f"We are going to be looking at {len(subproblems_combinations)} combinations. After the best possible solution will be pasted.")
@@ -126,6 +235,7 @@ def run(instance : dict, mode: int, plot : bool = False, plot_file : str = None,
         OFP_optimal = {}
         pbar = tqdm(range(len(subproblems_combinations)), desc="Subproblems")
         for i in pbar:
+            progress['phase'] = f"solving subproblem {i + 1} of {len(subproblems_combinations)}"
             comb = subproblems_combinations[i]
             hull_of_facility = []
             OFP[i] = Model(f'OFP_{i} problem with {facilities} facilities (with minimal distance {min_FF_dist}) and {len(circles)} communities and combinations {comb}.')
@@ -152,13 +262,17 @@ def run(instance : dict, mode: int, plot : bool = False, plot_file : str = None,
             # The hulls stay in the model, the seperator makes them smaller when the bounds of a node get smaller
             add_seperator(OFP[i], ObnFacilities_x, ObnFacilities_y, circles, root_hulls, mode, seperator, update, hull_of_facility)
             CLP.create_objective(OFP[i], ObnFacilities_x, ObnFacilities_y, circles, best_found_sol)
-            OFP[i].setParam('limits/time', 3600 if time_limit is None else time_limit)
             OFP[i].hideOutput()
-            OFP[i].optimize()
+            progress['model'] = OFP[i]
+            optimize_with_deadline(OFP[i], deadline)
+            progress['nodes'] += OFP[i].getNNodes()
+            if OFP[i].getStatus() != 'timelimit':
+                progress['done'] = i + 1
             if OFP[i].getNSols() > 0:
                 L = OFP[i].getObjVal()
                 if L > best_found_sol:
                     best_found_sol = L
+                    progress['best_L'] = L
                     index_bfs = [i]
                     for OFPI in OFP_optimal.values():
                         OFPI.freeProb()
@@ -172,6 +286,7 @@ def run(instance : dict, mode: int, plot : bool = False, plot_file : str = None,
                 OFP[i].freeProb()
 
             del OFP[i]
+            progress['model'] = None
             pbar.set_postfix(best_radius=f"{np.sqrt(best_found_sol):.4f}")
 
         for j in index_bfs:
@@ -185,14 +300,15 @@ def run(instance : dict, mode: int, plot : bool = False, plot_file : str = None,
             print("=" * 60)
             print("Summary")
             print(f"Facilities: {facilities}, communities: {len(communities)}, {settings}")
-            print(f"Total time: {time.perf_counter() - start:.2f} s")
+            print(f"Status: optimal, total time: {time.perf_counter() - start:.2f} s")
             print("No subproblem found a solution better than the initial solution.")
             print(f"Objective L (squared distance): {best_found_sol}")
             print(f"Radius sqrt(L): {np.sqrt(best_found_sol)}")
+            print_progress(progress)
             print("=" * 60, flush=True)
             return None
 
-        print_summary(OFP_optimal[index_bfs[0]], instance, time.perf_counter() - start, settings)
+        print_summary(OFP_optimal[index_bfs[0]], instance, time.perf_counter() - start, settings, progress)
         if plot == True:
             PLOT.plot_solution(OFP_optimal[index_bfs[0]], instance, plot_file)
         return None
@@ -211,7 +327,8 @@ def main() -> None:
     parser.add_argument("--seperator", "--separator", dest="seperator", type=int, default=0, choices=[0, 1], help="0 is off, 1 is on (default 0)")
     parser.add_argument("--update", type=int, default=0, choices=[0, 1, 2], help="0 does not update the hull, 1 makes it again from scratch, 2 cuts the hull of the last node, only with GS (default 0)")
     parser.add_argument("--plot-file", default=None, help="Saves the plot of the solution to this file")
-    parser.add_argument("--time-limit", type=float, default=None, help="The time limit for SCIP in seconds")
+    parser.add_argument("--time-limit", type=float, default=3600, help="The time limit in seconds for everything, also the initial solution and the hulls (default 3600)")
+    start = time.perf_counter()
     args = parser.parse_args()
 
     # When the plot is saved to a file we do not need a window, so this also works without a screen
@@ -221,7 +338,7 @@ def main() -> None:
     path = AL.find_instance(args.instance)
     instance = AL.read_instance(path.name)
     print(f"Instance: {path.name}", flush=True)
-    run(instance, args.mode, plot=args.plot_file is not None, plot_file=args.plot_file, presolve_limit=600, time_limit=args.time_limit, precutting=args.precutting, seperator=args.seperator, update=args.update)
+    run(instance, args.mode, plot=args.plot_file is not None, plot_file=args.plot_file, presolve_limit=600, time_limit=args.time_limit, precutting=args.precutting, seperator=args.seperator, update=args.update, start=start)
     return None
 
 

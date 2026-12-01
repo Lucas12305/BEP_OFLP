@@ -35,7 +35,7 @@ cd "$(dirname "$0")" || exit 1
 PYTHON="${PYTHON:-$(command -v python3 || command -v python)}"
 mkdir -p "$OUT_DIR"
 CSV="${OUT_DIR}/summary.csv"
-[ -f "$CSV" ] || echo "instance,mode,precutting,seperator,update,repeat,time,L" > "$CSV"
+[ -f "$CSV" ] || echo "instance,mode,precutting,seperator,update,repeat,status,time,L,nodes,gap,subproblems" > "$CSV"
 
 if [ $# -eq 0 ]; then
     INSTANCES=($(ls initialized_instances/*.gms | xargs -n 1 basename | sed 's/\.gms$//' | sort -V))
@@ -51,12 +51,16 @@ one_run() {
     grep -q -F "$KEY" "$CSV" && return 0
     FILE="${OUT_DIR}/${INST}_mode${MODE}_pre${PRE}_sep${SEP}_upd${UPD}_rep${REP}.txt"
     echo "Running ${KEY%,}"
+    # The time limit is for the whole run, also for the initial solution and the hulls, the timeout is only there in case something hangs
     "$PYTHON" -u run_OFLP.py "$INST" --mode "$MODE" --precutting "$PRE" --seperator "$SEP" --update "$UPD" --time-limit "$TIME_LIMIT" > "$FILE" 2>&1
-    TIME=$(grep "total time" "$FILE" | tail -1 | sed 's/.*total time: \([0-9.]*\) s.*/\1/')
-    [ -z "$TIME" ] && TIME=$(grep "Total time" "$FILE" | tail -1 | sed 's/.*Total time: \([0-9.]*\) s.*/\1/')
-    L=$(grep "Objective L" "$FILE" | tail -1 | sed 's/.*: //')
-    if [ -n "$TIME" ]; then
-        echo "${KEY}${TIME},${L}" >> "$CSV"
+    STATUS=$(grep "^Status:" "$FILE" | tail -1 | sed 's/^Status: \([a-z]*\),.*/\1/')
+    TIME=$(grep "^Status:" "$FILE" | tail -1 | sed 's/.*total time: \([0-9.]*\) s.*/\1/')
+    L=$(grep "^Objective L" "$FILE" | tail -1 | sed 's/.*: //')
+    NODES=$(grep "^Nodes:" "$FILE" | tail -1 | sed 's/^Nodes: //')
+    GAP=$(grep "^Gap:" "$FILE" | tail -1 | sed 's/^Gap: //')
+    SUBS=$(grep "^Subproblems:" "$FILE" | tail -1 | sed 's/^Subproblems: //; s/ of /\//')
+    if [ -n "$STATUS" ]; then
+        echo "${KEY}${STATUS},${TIME},${L},${NODES},${GAP},${SUBS}" >> "$CSV"
     else
         echo "Run ${KEY%,} did not finish, see ${FILE}" >&2
     fi
