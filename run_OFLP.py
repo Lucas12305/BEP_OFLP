@@ -336,7 +336,7 @@ def main() -> None:
         plt.switch_backend("Agg")
 
     path = AL.find_instance(args.instance)
-    instance = AL.read_instance(path.name)
+    instance = AL.read_instance(str(path.relative_to(AL.INSTANCE_DIR)))
     print(f"Instance: {path.name}", flush=True)
     run(instance, args.mode, plot=args.plot_file is not None, plot_file=args.plot_file, presolve_limit=600, time_limit=args.time_limit, precutting=args.precutting, seperator=args.seperator, update=args.update, start=start)
     return None

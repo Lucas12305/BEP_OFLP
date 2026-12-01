@@ -61,7 +61,7 @@ def natural_key(path):
 
 
 instances = sorted(
-    (f for f in INSTANCE_DIR.iterdir() if f.is_file()),
+    (f for f in INSTANCE_DIR.rglob("*.gms") if f.is_file()),
     key=natural_key,
 )
 

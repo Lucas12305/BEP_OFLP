@@ -18,13 +18,13 @@
 
 # bash run_all.sh -j 2 -t 600
 
-REPEATS=1; JOBS=1; TIME_LIMIT=3600; LP=0; OUT_DIR="results/all"
-while getopts "r:j:t:lo:" opt; do
+REPEATS=1; JOBS=1; TIME_LIMIT=3600; LP=1; OUT_DIR="results/all"
+while getopts "r:j:t:go:" opt; do
     case "$opt" in
         r) REPEATS="$OPTARG" ;;
         j) JOBS="$OPTARG" ;;
         t) TIME_LIMIT="$OPTARG" ;;
-        l) LP=1 ;;
+        g) LP=0 ;;
         o) OUT_DIR="$OPTARG" ;;
         *) echo "Unknown option" >&2; exit 1 ;;
     esac
@@ -38,7 +38,7 @@ CSV="${OUT_DIR}/summary.csv"
 [ -f "$CSV" ] || echo "instance,mode,precutting,seperator,update,repeat,status,time,L,nodes,gap,subproblems" > "$CSV"
 
 if [ $# -eq 0 ]; then
-    INSTANCES=($(ls initialized_instances/*.gms | xargs -n 1 basename | sed 's/\.gms$//' | sort -V))
+    INSTANCES=($(ls initialized_instances/*/*.gms | xargs -n 1 basename | sed 's/\.gms$//' | sort -t_ -k3,3n -k2,2n -k3,3))
 else
     INSTANCES=("$@")
 fi

@@ -1,0 +1,124 @@
+Instance: ofl_2_100i.gms
+We have derived 4 subsets of hulls.
+[np.float64(0.0), np.float64(0.0)] at t = 0, [-1.0, -1.0, 0.3447986898669212]
+[np.float64(0.0), np.float64(0.43434343434343436)] at t = 1, [-1.0, 1.0, -0.43021045635091315]
+[np.float64(0.010101010101010102), np.float64(0.0)] at t = 2, [-0.030857768635874194, -1.0, 0.3447986898669212]
+[np.float64(0.010101010101010102), np.float64(0.010101010101010102)] at t = 3, [-0.03085776863587213, -1.0, 0.3447986898669212]
+[np.float64(0.010101010101010102), np.float64(0.42424242424242425)] at t = 4, [1.0, 0.1955888305387448, -0.09254680191221076]
+[np.float64(0.010101010101010102), np.float64(0.43434343434343436)] at t = 5, [1.0, 1.0, -0.4356856988821043]
+[np.float64(0.030303030303030304), np.float64(0.0)] at t = 6, [1.0, -1.0, 0.31875872017388507]
+[np.float64(0.030303030303030304), np.float64(0.010101010101010102)] at t = 7, [1.0, -1.0, 0.3187587201738851]
+[np.float64(0.04040404040404041), np.float64(0.0)] at t = 8, [0.9999999999999982, -1.0, 0.3187587201738851]
+[np.float64(0.0), np.float64(0.0)] at t = 0, [-1.0, -1.0, 1.0]
+[np.float64(0.0), np.float64(0.010101010101010102)] at t = 1, [-1.0, -0.028303071490911567, 1.0]
+[np.float64(0.0), np.float64(0.26262626262626265)] at t = 2, [-1.0, 1.0, 0.7354929011067672]
+[np.float64(0.010101010101010102), np.float64(0.0)] at t = 3, [-0.7488414605934375, -1.0, 1.0]
+[np.float64(0.31313131313131315), np.float64(0.08080808080808081)] at t = 4, [-0.7684479545148747, -0.9219357861860344, 1.0]
+[np.float64(1.0), np.float64(0.0)] at t = 5, [1.0, -1.0, -0.7488414605934375]
+[np.float64(1.0), np.float64(0.27272727272727276)] at t = 6, [0.7369586701467314, 1.0, -1.0]
+[np.float64(0.0), np.float64(0.0)] at t = 0, [-1.0, -1.0, 1.0]
+[np.float64(0.0), np.float64(0.010101010101010102)] at t = 1, [-1.0, -0.199960429979395, 1.0]
+[np.float64(0.0), np.float64(1.0)] at t = 2, [-1.0, 1.0, -0.19933632630158515]
+[np.float64(0.010101010101010102), np.float64(0.0)] at t = 3, [-0.011578986876783577, -1.0, 1.0]
+[np.float64(0.010101010101010102), np.float64(1.0)] at t = 4, [-1.0, -0.13274515070003032, 0.9334088243984452]
+[np.float64(0.8080808080808082), np.float64(0.0)] at t = 5, [1.0, -1.0, 0.18881862225940038]
+[np.float64(0.8080808080808082), np.float64(1.0)] at t = 6, [1.0, -0.3264521005564695, -0.47847528663717936]
+[np.float64(0.0), np.float64(0.0)] at t = 0, [-1.0, -1.0, 1.0]
+[np.float64(0.0), np.float64(0.010101010101010102)] at t = 1, [-1.0, -0.7129887310233136, 1.0]
+[np.float64(0.0), np.float64(0.787878787878788)] at t = 2, [-1.0, 0.461260548430463, 0.07616938674933194]
+[np.float64(0.0), np.float64(0.797979797979798)] at t = 3, [-1.0, 1.0, -0.34972583156462644]
+[np.float64(0.010101010101010102), np.float64(0.0)] at t = 4, [-0.48571370100435624, -1.0, 1.0]
+[np.float64(0.4444444444444445), np.float64(0.0)] at t = 5, [1.0, -1.0, 0.3434043890356239]
+[np.float64(0.4444444444444445), np.float64(0.787878787878788)] at t = 6, [1.0, 0.544548487051873, -0.8713019086036559]
+[np.float64(0.4444444444444445), np.float64(0.797979797979798)] at t = 7, [0.47516539353522325, 1.0, -1.0]
+[np.float64(0.4545454545454546), np.float64(0.797979797979798)] at t = 8, [1.0, 0.7073461335044352, -1.0]
+We are going to be looking at 6 combinations. After the best possible solution will be pasted.
+Subproblems:   0%|          | 0/6 [00:00<?, ?it/s]Subproblems:   0%|          | 0/6 [00:00<?, ?it/s, best_radius=0.1497][np.float64(0.9925467196980708), np.float64(0.2511585394065625)] at t = 0, [-0.7684479545148747, -0.9219357861860344, 1.0]
+[np.float64(0.9925467196980708), np.float64(0.25718686327914253)] at t = 1, [-1.0, -0.028303071490911567, 1.0]
+[np.float64(0.9925467196980708), np.float64(0.25730989029695034)] at t = 2, [-1.0, 1.0, 0.7354929011067672]
+[np.float64(0.9927725766769172), np.float64(0.2574329173147581)] at t = 3, [-0.8347134732736203, 1.0, 0.5714097112437162]
+[np.float64(0.9993977147230765), np.float64(0.2629691331161071)] at t = 4, [-0.412837363937528, 1.0, 0.14979603408425946]
+[np.float64(1.0), np.float64(0.2632151871517226)] at t = 5, [0.7369586701467314, 1.0, -1.0]
+[np.float64(0.4387740745467215), np.float64(0.7864323184292854)] at t = 0, [-1.0, -0.7129887310233136, 1.0]
+[np.float64(0.4387740745467215), np.float64(0.7867913283319085)] at t = 1, [-1.0, 0.4612605484304735, 0.07616938674932365]
+[np.float64(0.4387740745467215), np.float64(0.7868939025898007)] at t = 2, [-1.0, 0.461260548430463, 0.07616938674933194]
+[np.float64(0.4387740745467215), np.float64(0.7905865758739231)] at t = 3, [-1.0, 1.0, -0.34972583156462644]
+[np.float64(0.4389086739441618), np.float64(0.7864323184292854)] at t = 4, [-0.48571370100435624, -1.0, 1.0]
+[np.float64(0.4390881398074155), np.float64(0.7864323184292854)] at t = 5, [-0.07384644587249976, -1.0, 0.8191646600644996]
+[np.float64(0.4408379319741391), np.float64(0.7864323184292854)] at t = 6, [-0.07384644587249663, -1.0, 0.8191646600644983]
+[np.float64(0.4408379319741391), np.float64(0.7906378630028692)] at t = 7, [0.47516539353522325, 1.0, -1.0]
+[np.float64(0.44088279843995254), np.float64(0.7905865758739231)] at t = 8, [1.0, 0.7073461335044352, -1.0]
+[np.float64(0.44092766490576596), np.float64(0.7905352887449769)] at t = 9, [1.0, 0.5445484870518704, -0.871301908603654]
+[np.float64(0.4431709881964373), np.float64(0.7864323184292854)] at t = 10, [1.0, -1.0, 0.3434043890356239]
+[np.float64(0.9944050431737581), np.float64(0.25269105621643273)] at t = 0, [-0.7681817361317218, -0.9227234028274927, 1.0]
+[np.float64(0.9944050431737581), np.float64(0.2587643791658903)] at t = 1, [-1.0, 1.0, 0.7358326217752658]
+[np.float64(0.9944615578891747), np.float64(0.2587643791658903)] at t = 2, [-0.8384859566790829, 1.0, 0.5752222425535609]
+Subproblems:   0%|          | 0/6 [01:17<?, ?it/s, best_radius=0.1509]Subproblems:  33%|███▎      | 2/6 [01:17<02:35, 38.93s/it, best_radius=0.1509][np.float64(0.9925922730391541), np.float64(0.25276295547209743)] at t = 0, [-0.7654129152634445, -0.9336489643606409, 1.0]
+[np.float64(0.9925922730391541), np.float64(0.2572005611239914)] at t = 1, [-1.0, -0.028303071490911567, 1.0]
+[np.float64(0.9925922730391541), np.float64(0.25729112450464237)] at t = 2, [-1.0, 1.0, 0.7354929011067672]
+[np.float64(0.9927419240888682), np.float64(0.25738168788529325)] at t = 3, [-0.8256701300875606, 1.0, 0.5624322063836171]
+[np.float64(0.8032558941878378), np.float64(0.9947963581845802)] at t = 0, [1.0, -1.0, 0.19165020757607376]
+[np.float64(0.803273726364563), np.float64(0.9948489202231198)] at t = 1, [1.0, -0.3278569134298727, -0.4769952871228319]
+[np.float64(0.9958366847041028), np.float64(0.2538539496516675)] at t = 0, [-0.7682277678849825, -0.9224517331154867, 1.0]
+[np.float64(0.9958366847041028), np.float64(0.2598810824081405)] at t = 1, [-1.0, 1.0, 0.7360894695395116]
+[np.float64(0.9958787383939603), np.float64(0.2599495725531004)] at t = 2, [-0.8388233714395454, 1.0, 0.5755838701020839]
+[solve.c:4216] ERROR: (node 1) unresolved numerical troubles in LP 18 cannot be dealt with
+[solve.c:4511] ERROR: Error <-6> in function call
+[solve.c:5335] ERROR: Error <-6> in function call
+[scip_solve.c:2766] ERROR: Error <-6> in function call
+Traceback (most recent call last):
+  File "/Users/lucasklaasse/Desktop/BEP_OFLP/Seperator.py", line 187, in sepaexeclp
+    A, b = self.get_cons(node, j, box, h)
+           ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/Users/lucasklaasse/Desktop/BEP_OFLP/Seperator.py", line 158, in get_cons
+    planes = IO.feas_region_box_LP(bounds[0], bounds[1], bounds[2], bounds[3], self.circles, IO.generate_points(bounds[0], bounds[1], bounds[2], bounds[3]))[1]
+             ~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/lucasklaasse/Desktop/BEP_OFLP/Convex_hull.py", line 592, in feas_region_box_LP
+    planes = create_conv_region(points, solutions)
+  File "/Users/lucasklaasse/Desktop/BEP_OFLP/Convex_hull.py", line 294, in create_conv_region
+    model.optimize()
+    ~~~~~~~~~~~~~~^^
+  File "src/pyscipopt/scip.pxi", line 9360, in pyscipopt.scip.Model.optimize
+  File "src/pyscipopt/scip.pxi", line 337, in pyscipopt.scip.PY_SCIP_CALL
+Exception: SCIP: error in LP solver!
+Exception ignored in: 'pyscipopt.scip.PySepaExeclp'
+Traceback (most recent call last):
+  File "/Users/lucasklaasse/Desktop/BEP_OFLP/Seperator.py", line 187, in sepaexeclp
+    A, b = self.get_cons(node, j, box, h)
+  File "/Users/lucasklaasse/Desktop/BEP_OFLP/Seperator.py", line 158, in get_cons
+    planes = IO.feas_region_box_LP(bounds[0], bounds[1], bounds[2], bounds[3], self.circles, IO.generate_points(bounds[0], bounds[1], bounds[2], bounds[3]))[1]
+  File "/Users/lucasklaasse/Desktop/BEP_OFLP/Convex_hull.py", line 592, in feas_region_box_LP
+    planes = create_conv_region(points, solutions)
+  File "/Users/lucasklaasse/Desktop/BEP_OFLP/Convex_hull.py", line 294, in create_conv_region
+    model.optimize()
+  File "src/pyscipopt/scip.pxi", line 9360, in pyscipopt.scip.Model.optimize
+  File "src/pyscipopt/scip.pxi", line 337, in pyscipopt.scip.PY_SCIP_CALL
+Exception: SCIP: error in LP solver!
+[sepa.c:465] ERROR: Error <0> in function call
+[solve.c:1794] ERROR: Error <0> in function call
+[solve.c:2802] ERROR: Error <0> in function call
+[solve.c:3383] ERROR: Error <0> in function call
+[solve.c:4193] ERROR: Error <0> in function call
+[solve.c:4511] ERROR: Error <0> in function call
+[solve.c:5335] ERROR: Error <0> in function call
+[scip_solve.c:2766] ERROR: Error <0> in function call
+Subproblems:  33%|███▎      | 2/6 [02:17<04:35, 68.86s/it, best_radius=0.1509]
+Traceback (most recent call last):
+  File "/Users/lucasklaasse/Desktop/BEP_OFLP/run_OFLP.py", line 346, in <module>
+    main()
+    ~~~~^^
+  File "/Users/lucasklaasse/Desktop/BEP_OFLP/run_OFLP.py", line 341, in main
+    run(instance, args.mode, plot=args.plot_file is not None, plot_file=args.plot_file, presolve_limit=600, time_limit=args.time_limit, precutting=args.precutting, seperator=args.seperator, update=args.update, start=start)
+    ~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/lucasklaasse/Desktop/BEP_OFLP/run_OFLP.py", line 156, in run
+    run_steps(instance, mode, plot, plot_file, precutting, seperator, update, start, deadline, settings, progress)
+    ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/lucasklaasse/Desktop/BEP_OFLP/run_OFLP.py", line 267, in run_steps
+    optimize_with_deadline(OFP[i], deadline)
+    ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^
+  File "/Users/lucasklaasse/Desktop/BEP_OFLP/run_OFLP.py", line 68, in optimize_with_deadline
+    model.optimize()
+    ~~~~~~~~~~~~~~^^
+  File "src/pyscipopt/scip.pxi", line 9360, in pyscipopt.scip.Model.optimize
+  File "src/pyscipopt/scip.pxi", line 325, in pyscipopt.scip.PY_SCIP_CALL
+Exception: SCIP: unspecified error!
