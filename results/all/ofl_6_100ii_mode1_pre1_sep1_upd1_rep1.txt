@@ -1,0 +1,17 @@
+Instance: ofl_6_100ii.gms
+We have derived 7 subsets of hulls.
+We are going to be looking at 22 combinations. After the best possible solution will be pasted.
+Subproblems:   0%|          | 0/22 [00:00<?, ?it/s]Subproblems:   0%|          | 0/22 [00:00<?, ?it/s, best_radius=0.1100]Subproblems:   0%|          | 0/22 [00:00<?, ?it/s, best_radius=0.1100]Subproblems:   0%|          | 0/22 [00:00<?, ?it/s, best_radius=0.1100]Subproblems:  14%|█▎        | 3/22 [00:00<00:02,  7.15it/s, best_radius=0.1100]Subproblems:  14%|█▎        | 3/22 [00:00<00:02,  7.15it/s, best_radius=0.1100]Subproblems:  18%|█▊        | 4/22 [00:00<00:03,  4.59it/s, best_radius=0.1100]Subproblems:  18%|█▊        | 4/22 [00:00<00:03,  4.59it/s, best_radius=0.1100]Subproblems:  18%|█▊        | 4/22 [00:00<00:03,  4.59it/s, best_radius=0.1100]Subproblems:  18%|█▊        | 4/22 [00:00<00:03,  4.59it/s, best_radius=0.1100]Subproblems:  18%|█▊        | 4/22 [00:01<00:03,  4.59it/s, best_radius=0.1100]Subproblems:  36%|███▋      | 8/22 [00:01<00:02,  6.57it/s, best_radius=0.1100]Subproblems:  36%|███▋      | 8/22 [00:01<00:02,  6.57it/s, best_radius=0.1100]Subproblems:  41%|████      | 9/22 [00:01<00:02,  4.99it/s, best_radius=0.1100]Subproblems:  41%|████      | 9/22 [00:01<00:02,  4.99it/s, best_radius=0.1100]Subproblems:  41%|████      | 9/22 [00:01<00:02,  4.99it/s, best_radius=0.1100]Subproblems:  41%|████      | 9/22 [00:02<00:02,  4.99it/s, best_radius=0.1100]Subproblems:  55%|█████▍    | 12/22 [00:02<00:01,  5.82it/s, best_radius=0.1100]Subproblems:  55%|█████▍    | 12/22 [00:02<00:01,  5.82it/s, best_radius=0.1100]Subproblems:  59%|█████▉    | 13/22 [00:02<00:01,  4.81it/s, best_radius=0.1100]Subproblems:  59%|█████▉    | 13/22 [00:02<00:01,  4.81it/s, best_radius=0.1100]Subproblems:  59%|█████▉    | 13/22 [00:02<00:01,  4.81it/s, best_radius=0.1100]Subproblems:  59%|█████▉    | 13/22 [00:02<00:01,  4.81it/s, best_radius=0.1100]Subproblems:  73%|███████▎  | 16/22 [00:02<00:01,  5.44it/s, best_radius=0.1100]Subproblems:  73%|███████▎  | 16/22 [00:03<00:01,  5.44it/s, best_radius=0.1100]Subproblems:  77%|███████▋  | 17/22 [00:03<00:01,  4.55it/s, best_radius=0.1100]Subproblems:  77%|███████▋  | 17/22 [00:04<00:01,  4.55it/s, best_radius=0.1101]Subproblems:  82%|████████▏ | 18/22 [00:04<00:01,  3.00it/s, best_radius=0.1101]Subproblems:  82%|████████▏ | 18/22 [00:04<00:01,  3.00it/s, best_radius=0.1101]Subproblems:  86%|████████▋ | 19/22 [00:04<00:01,  2.89it/s, best_radius=0.1101]Subproblems:  86%|████████▋ | 19/22 [00:04<00:01,  2.89it/s, best_radius=0.1107]Subproblems:  86%|████████▋ | 19/22 [00:04<00:01,  2.89it/s, best_radius=0.1107]Subproblems:  86%|████████▋ | 19/22 [00:04<00:01,  2.89it/s, best_radius=0.1107]Subproblems: 100%|██████████| 22/22 [00:04<00:00,  4.80it/s, best_radius=0.1107]
+============================================================
+Summary
+Facilities: 6, communities: 100, mode: 1, precutting: 1, seperator: 1, update: 1
+Status: optimal, total time: 4.91 s
+Objective L (squared distance): 0.012247367014247761
+Radius sqrt(L): 0.1106678228494975
+Facility 0: x = 0.009652463516069531, y = 0.3754982594239566
+Facility 1: x = 0.00035811581994617486, y = 0.9997138693134845
+Facility 2: x = 0.9938029170141334, y = 0.2492711944151164
+Facility 3: x = 0.36552021982366656, y = -9.94341081139277e-09
+Facility 4: x = 0.8153382036279966, y = 0.9927059365230687
+Facility 5: x = 0.41793886297560756, y = 0.7758126512265079
+============================================================
