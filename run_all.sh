@@ -18,6 +18,8 @@
 
 # bash run_all.sh -j 2 -t 600
 
+# caffeinate -i bash run_all.sh -j 2 -o results/final
+
 REPEATS=1; JOBS=1; TIME_LIMIT=3600; LP=1; OUT_DIR="results/all"
 while getopts "r:j:t:go:" opt; do
     case "$opt" in
@@ -78,7 +80,7 @@ for INST in "${INSTANCES[@]}"; do
                     COMBOS+=("$INST 1 $PRE $SEP $UPD $REP")
                 done
                 if [ "$LP" -eq 1 ]; then
-                    for UPD in 0 1; do
+                    for UPD in 0; do
                         COMBOS+=("$INST 0 $PRE $SEP $UPD $REP")
                     done
                 fi

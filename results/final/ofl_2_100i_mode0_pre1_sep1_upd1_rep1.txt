@@ -53,7 +53,7 @@ We are going to be looking at 6 combinations. After the best possible solution w
 [np.float64(0.9944050431737581), np.float64(0.25269105621643273)] at t = 0, [-0.7681817361317218, -0.9227234028274927, 1.0]
 [np.float64(0.9944050431737581), np.float64(0.2587643791658903)] at t = 1, [-1.0, 1.0, 0.7358326217752658]
 [np.float64(0.9944615578891747), np.float64(0.2587643791658903)] at t = 2, [-0.8384859566790829, 1.0, 0.5752222425535609]
-Subproblems:   0%|          | 0/6 [01:17<?, ?it/s, best_radius=0.1509]Subproblems:  33%|███▎      | 2/6 [01:17<02:34, 38.59s/it, best_radius=0.1509][np.float64(0.9925922730391541), np.float64(0.25276295547209743)] at t = 0, [-0.7654129152634445, -0.9336489643606409, 1.0]
+Subproblems:   0%|          | 0/6 [01:09<?, ?it/s, best_radius=0.1509]Subproblems:  33%|███▎      | 2/6 [01:09<02:19, 34.76s/it, best_radius=0.1509][np.float64(0.9925922730391541), np.float64(0.25276295547209743)] at t = 0, [-0.7654129152634445, -0.9336489643606409, 1.0]
 [np.float64(0.9925922730391541), np.float64(0.2572005611239914)] at t = 1, [-1.0, -0.028303071490911567, 1.0]
 [np.float64(0.9925922730391541), np.float64(0.25729112450464237)] at t = 2, [-1.0, 1.0, 0.7354929011067672]
 [np.float64(0.9927419240888682), np.float64(0.25738168788529325)] at t = 3, [-0.8256701300875606, 1.0, 0.5624322063836171]
@@ -102,7 +102,7 @@ Exception: SCIP: error in LP solver!
 [solve.c:4511] ERROR: Error <0> in function call
 [solve.c:5335] ERROR: Error <0> in function call
 [scip_solve.c:2766] ERROR: Error <0> in function call
-Subproblems:  33%|███▎      | 2/6 [02:16<04:33, 68.38s/it, best_radius=0.1509]
+Subproblems:  33%|███▎      | 2/6 [02:02<04:04, 61.21s/it, best_radius=0.1509]
 Traceback (most recent call last):
   File "/Users/lucasklaasse/Desktop/BEP_OFLP/run_OFLP.py", line 346, in <module>
     main()
