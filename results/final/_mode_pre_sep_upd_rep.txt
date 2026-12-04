@@ -1,0 +1,5 @@
+usage: run_OFLP.py [-h] [--mode {0,1}] [--precutting {0,1}]
+                   [--seperator {0,1}] [--update {0,1,2}]
+                   [--plot-file PLOT_FILE] [--time-limit TIME_LIMIT]
+                   instance
+run_OFLP.py: error: argument --mode: invalid int value: ''

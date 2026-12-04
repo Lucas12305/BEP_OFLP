@@ -51,6 +51,16 @@ one_run() {
     [ -f "${OUT_DIR}/PAUSE" ] && return 0
     KEY="${INST},${MODE},${PRE},${SEP},${UPD},${REP},"
     grep -q -F "$KEY" "$CSV" && return 0
+    # Skip the combination when it ran into the time limit on an instance with the same number of communities and fewer facilities
+    if awk -F, -v inst="$INST" -v m="$MODE" -v p="$PRE" -v s="$SEP" -v u="$UPD" '
+        BEGIN { split(inst, b, "_"); f = b[2]; c = b[3]; sub(/[a-z]+$/, "", c) }
+        { split($1, a, "_"); ca = a[3]; sub(/[a-z]+$/, "", ca)
+          if ($7 == "timelimit" && ca == c && a[2] + 0 < f + 0 && $2 == m && $3 == p && $4 == s && $5 == u) found = 1 }
+        END { exit !found }' "$CSV"; then
+        echo "Skipping ${KEY%,}, this combination hit the time limit on an instance with fewer facilities"
+        echo "${KEY}skipped,,,,," >> "$CSV"
+        return 0
+    fi
     FILE="${OUT_DIR}/${INST}_mode${MODE}_pre${PRE}_sep${SEP}_upd${UPD}_rep${REP}.txt"
     echo "Running ${KEY%,}"
     # The time limit is for the whole run, also for the initial solution and the hulls, the timeout is only there in case something hangs

@@ -18,6 +18,9 @@ import Precutting as PC
 import Creating_LP as CLP
 import Administration_and_loading as AL
 import Seperator as SEP
+INIT_DIR = Path(__file__).parent / "init_solutions"
+import json
+import os
 
 # ## Running
 
@@ -102,6 +105,26 @@ def print_progress(progress : dict) -> None:
         print(f"Gap: {progress['gap']}")
     return None
 
+def get_init_sol(instance : dict) -> tuple[tuple, float, bool]:
+    name = instance.get('name')
+    file = INIT_DIR / f"{name}.json"
+    if name is not None and file.exists():
+        data = json.loads(file.read_text())
+        if data['max_time'] == 5:
+            return (data['r'], data['facilities']), data['time'], True
+    x_lb, x_ub = instance['x_bounds']
+    y_lb, y_ub = instance['y_bounds']
+    begin = time.perf_counter()
+    Init_sol = PC.create_init_sol(instance['facilities'], instance['communities'], x_lb, x_ub, y_lb, y_ub, instance['ff_sq_bounds'][0], 0)
+    init_time = time.perf_counter() - begin
+    if name is not None and Init_sol[1] != []:
+        INIT_DIR.mkdir(exist_ok=True)
+        tmp = INIT_DIR / f"{name}.{os.getpid()}.tmp" # Written under another name first, so that a run that reads the file never sees half of it
+        tmp.write_text(json.dumps({'r': Init_sol[0], 'facilities': Init_sol[1], 'time': init_time, 'max_time': INIT_MAX_TIME}))
+        os.replace(tmp, file)
+    return Init_sol, init_time, False
+
+
 
 def print_timeout(instance : dict, total_time : float, settings : str, progress : dict) -> None:
     '''
@@ -179,7 +202,11 @@ def run_steps(instance : dict, mode: int, plot : bool, plot_file : str, precutti
     y_lb, y_ub = instance['y_bounds']
     min_FF_dist = instance['ff_sq_bounds'][0]
     communities = instance['communities']
-    Init_sol = PC.create_init_sol(facilities, communities, x_lb, x_ub, y_lb, y_ub, min_FF_dist)
+    Init_sol, init_time, from_file = get_init_sol(instance)
+    if from_file:
+        start -= init_time
+        deadline -= init_time
+        set_alarm(deadline)
     progress['best_L'] = Init_sol[0] ** 2
     progress['phase'] = 'making the hull'
     circles = []

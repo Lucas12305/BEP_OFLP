@@ -1,0 +1,2 @@
+Instance: ofl_10_100i.gms
+We have derived 13 subsets of hulls.

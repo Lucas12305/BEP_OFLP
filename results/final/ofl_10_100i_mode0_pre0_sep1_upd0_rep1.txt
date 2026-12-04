@@ -1,0 +1,59 @@
+Instance: ofl_10_100i.gms
+Traceback (most recent call last):
+  File "/Users/lucasklaasse/Desktop/BEP_OFLP/run_OFLP.py", line 373, in <module>
+    main()
+    ~~~~^^
+  File "/Users/lucasklaasse/Desktop/BEP_OFLP/run_OFLP.py", line 368, in main
+    run(instance, args.mode, plot=args.plot_file is not None, plot_file=args.plot_file, presolve_limit=600, time_limit=args.time_limit, precutting=args.precutting, seperator=args.seperator, update=args.update, start=start)
+    ~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/lucasklaasse/Desktop/BEP_OFLP/run_OFLP.py", line 179, in run
+    run_steps(instance, mode, plot, plot_file, precutting, seperator, update, start, deadline, settings, progress)
+    ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/lucasklaasse/Desktop/BEP_OFLP/run_OFLP.py", line 205, in run_steps
+    Init_sol, init_time, from_file = get_init_sol(instance)
+                                     ~~~~~~~~~~~~^^^^^^^^^^
+  File "/Users/lucasklaasse/Desktop/BEP_OFLP/run_OFLP.py", line 118, in get_init_sol
+    Init_sol = PC.create_init_sol(instance['facilities'], instance['communities'], x_lb, x_ub, y_lb, y_ub, instance['ff_sq_bounds'][0], 0)
+  File "/Users/lucasklaasse/Desktop/BEP_OFLP/Precutting.py", line 112, in create_init_sol
+    clique = find_n_clique(points, fac_fac_dist, facilities)
+  File "/Users/lucasklaasse/Desktop/BEP_OFLP/Precutting.py", line 59, in find_n_clique
+    G = nx.k_core(G, n - 1)
+  File "<class 'networkx.utils.decorators.argmap'> compilation 4", line 3, in argmap_k_core_1
+    import gzip
+            ^^^
+  File "/opt/anaconda3/lib/python3.13/site-packages/networkx/utils/backends.py", line 967, in __call__
+    return self.orig_func(*args, **kwargs)
+           ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/opt/anaconda3/lib/python3.13/site-packages/networkx/algorithms/core.py", line 225, in k_core
+    return _core_subgraph(G, k_filter, k, core_number)
+  File "/opt/anaconda3/lib/python3.13/site-packages/networkx/algorithms/core.py", line 149, in _core_subgraph
+    return G.subgraph(nodes).copy()
+           ~~~~~~~~~~~~~~~~~~~~~~^^
+  File "/opt/anaconda3/lib/python3.13/site-packages/networkx/classes/graph.py", line 1663, in copy
+    G.add_edges_from(
+    ~~~~~~~~~~~~~~~~^
+        (u, v, datadict.copy())
+        ^^^^^^^^^^^^^^^^^^^^^^^
+        for u, nbrs in self._adj.items()
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        for v, datadict in nbrs.items()
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/opt/anaconda3/lib/python3.13/site-packages/networkx/classes/graph.py", line 1030, in add_edges_from
+    for e in ebunch_to_add:
+             ^^^^^^^^^^^^^
+  File "/opt/anaconda3/lib/python3.13/site-packages/networkx/classes/graph.py", line 1666, in <genexpr>
+    for v, datadict in nbrs.items()
+                       ~~~~~~~~~~^^
+  File "<frozen _collections_abc>", line 898, in __iter__
+  File "/opt/anaconda3/lib/python3.13/site-packages/networkx/classes/coreviews.py", line 300, in <genexpr>
+    return (n for n in self._atlas if self.NODE_OK(n))
+                                      ~~~~~~~~~~~~^^^
+  File "/opt/anaconda3/lib/python3.13/site-packages/networkx/classes/coreviews.py", line 355, in new_node_ok
+    return self.NODE_OK(nbr) and self.EDGE_OK(node, nbr)
+           ~~~~~~~~~~~~^^^^^
+  File "/opt/anaconda3/lib/python3.13/site-packages/networkx/classes/filters.py", line 70, in __call__
+    def __call__(self, node):
+    
+KeyboardInterrupt

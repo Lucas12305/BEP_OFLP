@@ -37,7 +37,7 @@ def get_feas_points(circles, x_lb, x_ub, y_lb, y_ub) -> float:
 def same_point(p, q, eps : float = 1e-9) -> bool:
     return abs(p[0] - q[0]) < eps and abs(p[1] - q[1]) < eps
 
-def find_n_clique(points, fac_fac_dist, n) -> list:
+def find_n_clique(points, fac_fac_dist, n, max_time=5) -> list:
     '''
     This definition finds an n-clique in a graph G. If it finds one it terminates immediatly and returns it.
     :param G: The graph that is considered.
@@ -49,7 +49,8 @@ def find_n_clique(points, fac_fac_dist, n) -> list:
         return [0] if len(points) > 0 else []
     if len(points) < n:
         return []
-    
+
+    stop = None if max_time is None else time.perf_counter() + max_time
     G = nx.Graph()
     pts = np.array(points)
     d = ((pts[:, None, :] - pts[None, :, :]) ** 2).sum(axis=2)
@@ -69,6 +70,8 @@ def find_n_clique(points, fac_fac_dist, n) -> list:
             level_neighbours = [neighbours]
             clique_explored = False
             while not clique_explored:
+                if stop is not None and time.perf_counter() > stop:
+                    return []
                 if len(clique) == n:
                     clique_points = []
                     for i in clique:
