@@ -322,6 +322,7 @@ def max_fac_per_hull(subset_of_hulls, facilities, fac_fac_dist, x_lb, x_ub, y_lb
                 Maxhull_LP.addCons((Facilities_x[i] - Facilities_x[j]) ** 2 + (Facilities_y[i] - Facilities_y[j]) ** 2 >= fac_fac_dist * Fac_used[i] * Fac_used[j])
         Maxhull_LP.setMaximize()
         Maxhull_LP.hideOutput()
+        Maxhull_LP.setParam('limits/time', 10) # For big hulls this takes very long, we then use the upper bound that SCIP has found, which is still correct
         Maxhull_LP.optimize()
-        max_fac_hull.append(Maxhull_LP.getObjVal())
+        max_fac_hull.append(min(facilities, math.floor(Maxhull_LP.getDualbound() + 1e-6)))
     return max_fac_hull
