@@ -24,8 +24,9 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 from matplotlib.ticker import MaxNLocator
+from matplotlib.lines import Line2D
 
-TOL = 1e-6  
+TOL = 1e-4  # Solutions that differ less than this (relative) are seen as equal, this is about the tolerance of SCIP
 
 # For each of the questions: the factor (0 mode, 1 precutting, 2 seperator, 3 update), the levels that are compared and the lines of the plot.
 # A line is (label, setting, linestyle). The settings that are not in the lines stay at 0 (mode stays at 1, except when mode is the question).
@@ -46,6 +47,10 @@ QUESTIONS = {
 # The extra comparison for the update, the update from scratch against from the last hull
 UPDATE_PAIRS = [("update 1 against none", 1, 0), ("update 2 against none", 2, 0), ("update 2 (from last hull) against 1 (from scratch)", 2, 1)]
 FACTOR_NAMES = ["mode", "precutting", "seperator", "update"]
+
+# Every setting gets its own colour, the same in every plot, so that a line can be recognised over all the plots
+ALL_SETTINGS = [(m, p, s, u) for m in (1, 0) for p in (0, 1) for s in (0, 1) for u in ((0, 1, 2) if m == 1 else (0, 1))]
+COLORS = {s: plt.get_cmap("tab20")(k % 20) for k, s in enumerate(ALL_SETTINGS)}
 
 
 def label(setting : tuple) -> str:
@@ -69,6 +74,8 @@ def solving_time_from_file(file : Path):
     The 'Solving Time' that SCIP wrote in the output file of a run, None when there is none.
     SCIP counts the time that the laptop sleeps, our own timer does not, so a big difference means that the run was disturbed.
     '''
+    if not file.exists():
+        return None
     found = None
     try:
         with open(file, errors="ignore") as f:
@@ -78,6 +85,7 @@ def solving_time_from_file(file : Path):
     except OSError: # The file is locked (for example by iCloud), we then skip this check for this run
         return None
     return found
+
 
 def load_results(csv_file : Path, time_limit : float = 3600) -> dict:
     '''
@@ -300,12 +308,13 @@ def plot_question(results : dict, name : str, q : dict, groups : list, out_dir :
                 continue
             times = [statistics.mean(r["time"] for r in by_f[f]) for f in fs]
             censored = [any(r["status"] == "timelimit" for r in by_f[f]) for f in fs]
-            line, = axes[0][col].plot(fs, times, style, label=lab, marker="o", markersize=4)
+            color = COLORS[setting]
+            axes[0][col].plot(fs, times, style, label=lab, marker="o", markersize=4, color=color)
             for f, t, c in zip(fs, times, censored):
                 if c:
-                    axes[0][col].plot([f], [t], marker="o", markersize=9, markerfacecolor="none", markeredgecolor=line.get_color())
+                    axes[0][col].plot([f], [t], linestyle="none", marker="o", markersize=9, markerfacecolor="none", markeredgecolor=color)
             defs = [statistics.mean(r["deficit"] if r["deficit"] is not None else 0 for r in by_f[f]) * 100 for f in fs]
-            axes[1][col].plot(fs, [max(d, 1e-4) for d in defs], style, label=lab, marker="o", markersize=4, color=line.get_color())
+            axes[1][col].plot(fs, [max(d, 1e-4) for d in defs], style, label=lab, marker="o", markersize=4, color=color)
         axes[0][col].axhline(time_limit, color="grey", linewidth=0.8, linestyle=":")
         axes[0][col].set_yscale("log")
         axes[0][col].set_title(f"{g} communities")
@@ -316,9 +325,11 @@ def plot_question(results : dict, name : str, q : dict, groups : list, out_dir :
         for row in range(2):
             axes[row][col].grid(True, alpha=0.3)
             axes[row][col].xaxis.set_major_locator(MaxNLocator(integer=True))
-    axes[0][0].legend(fontsize=8)
+    # One legend for the whole figure with all the lines, also the ones that have no data in a column
+    handles = [Line2D([], [], color=COLORS[setting], linestyle=style, marker="o", markersize=4, label=lab) for lab, setting, style in q["lines"]]
+    fig.legend(handles=handles, loc="lower center", ncol=min(len(handles), 3), fontsize=9, bbox_to_anchor=(0.5, -0.01))
     fig.suptitle(q["title"] + "\nhollow circle: at least one run hit the time limit", fontsize=11)
-    fig.tight_layout()
+    fig.tight_layout(rect=(0, 0.07, 1, 1))
     path = out_dir / f"plot_{name}.png"
     fig.savefig(path, dpi=130)
     plt.close(fig)
@@ -329,9 +340,8 @@ def plot_overview(results : dict, groups : list, out_dir : Path, time_limit : fl
     '''All the settings in one plot per number of communities, to see which one is the best overall.'''
     settings = sorted({s for r in results.values() for s in r})
     fig, axes = plt.subplots(1, len(groups), figsize=(8 * len(groups), 6), squeeze=False)
-    cmap = plt.get_cmap("tab20")
     for col, g in enumerate(groups):
-        for k, s in enumerate(settings):
+        for s in settings:
             by_f = {}
             for inst in instances_sorted(results, g):
                 r = results[inst].get(s)
@@ -339,7 +349,7 @@ def plot_overview(results : dict, groups : list, out_dir : Path, time_limit : fl
                     by_f.setdefault(parse_name(inst)[0], []).append(r["time"])
             fs = sorted(by_f)
             if fs:
-                axes[0][col].plot(fs, [statistics.mean(by_f[f]) for f in fs], marker="o", markersize=3, color=cmap(k % 20), linestyle="-" if s[0] == 1 else "--", label=label(s))
+                axes[0][col].plot(fs, [statistics.mean(by_f[f]) for f in fs], marker="o", markersize=3, color=COLORS.get(s, "black"), linestyle="-" if s[0] == 1 else "--", label=label(s))
         axes[0][col].axhline(time_limit, color="grey", linewidth=0.8, linestyle=":")
         axes[0][col].set_yscale("log")
         axes[0][col].set_title(f"{g} communities")
@@ -347,7 +357,8 @@ def plot_overview(results : dict, groups : list, out_dir : Path, time_limit : fl
         axes[0][col].set_ylabel("time of the whole program (s)")
         axes[0][col].grid(True, alpha=0.3)
         axes[0][col].xaxis.set_major_locator(MaxNLocator(integer=True))
-    axes[0][-1].legend(fontsize=7, loc="center left", bbox_to_anchor=(1.01, 0.5))
+    handles = [Line2D([], [], color=COLORS.get(s, "black"), linestyle="-" if s[0] == 1 else "--", marker="o", markersize=3, label=label(s)) for s in settings]
+    axes[0][-1].legend(handles=handles, fontsize=7, loc="center left", bbox_to_anchor=(1.01, 0.5))
     fig.tight_layout()
     path = out_dir / "plot_all_settings.png"
     fig.savefig(path, dpi=130, bbox_inches="tight")
