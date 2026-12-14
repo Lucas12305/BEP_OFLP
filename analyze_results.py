@@ -69,15 +69,15 @@ def solving_time_from_file(file : Path):
     The 'Solving Time' that SCIP wrote in the output file of a run, None when there is none.
     SCIP counts the time that the laptop sleeps, our own timer does not, so a big difference means that the run was disturbed.
     '''
-    if not file.exists():
-        return None
     found = None
-    with open(file, errors="ignore") as f:
-        for line in f:
-            if line.startswith("Solving Time (sec)"):
-                found = float(line.split(":")[1])
+    try:
+        with open(file, errors="ignore") as f:
+            for line in f:
+                if line.startswith("Solving Time (sec)"):
+                    found = float(line.split(":")[1])
+    except OSError: # The file is locked (for example by iCloud), we then skip this check for this run
+        return None
     return found
-
 
 def load_results(csv_file : Path, time_limit : float = 3600) -> dict:
     '''
