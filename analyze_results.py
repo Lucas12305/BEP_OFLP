@@ -290,6 +290,68 @@ def quality_report(results : dict) -> list:
     return out + [""]
 
 
+
+UPDATE_NAMES = {0: "no update", 1: "update from scratch", 2: "update from the last hull"}
+
+
+def ratio_stats(results : dict, a : tuple, b : tuple, communities : int) -> dict:
+    '''
+    Compares setting a with setting b on the instances with this number of communities.
+    The time and node ratios (a / b, geometric mean) only use the instances where both runs are optimal.
+    '''
+    pairs = []
+    for inst in instances_sorted(results, communities):
+        ra, rb = results[inst].get(a), results[inst].get(b)
+        if usable(ra) and usable(rb):
+            pairs.append((ra, rb))
+    both = [(ra, rb) for ra, rb in pairs if ra["status"] == "optimal" and rb["status"] == "optimal"]
+    times = [ra["time"] / rb["time"] for ra, rb in both]
+    nodes = [ra["nodes"] / rb["nodes"] for ra, rb in both if ra["nodes"] and rb["nodes"]]
+    geo = lambda v: math.exp(statistics.mean(math.log(x) for x in v)) if v else None
+    only_a = sum(ra["status"] == "timelimit" and rb["status"] != "timelimit" for ra, rb in pairs)
+    only_b = sum(rb["status"] == "timelimit" and ra["status"] != "timelimit" for ra, rb in pairs)
+    both_tl = sum(ra["status"] == "timelimit" and rb["status"] == "timelimit" for ra, rb in pairs)
+    return dict(n=len(pairs), opt=len(both), time=geo(times), nodes=geo(nodes),
+                a_faster=sum(t < 1 for t in times), b_faster=sum(t > 1 for t in times), tl=(only_a, only_b, both_tl))
+
+
+def update_comparison_report(results : dict, groups : list) -> list:
+    '''
+    The three comparisons of the update (no update against from scratch, no update against from the last hull,
+    from scratch against from the last hull), for every number of communities, precutting and separator, always with GS.
+    '''
+    fmt = lambda v: "-" if v is None else f"{v:.2f}"
+    out = ["# Updating the hull during branch-and-bound", "",
+           "All runs use GS (mode 1). Time A / B and nodes A / B are geometric means over the instances where both runs are optimal, below 1 means A is faster or needs fewer nodes.",
+           "The rows with separator 1 are the fairest comparison: with separator 0, no update has the hull as model constraints while update 1 and 2 add it as cuts.", ""]
+    for a_upd, b_upd in ((1, 0), (2, 0), (2, 1)):
+        out += [f"## {UPDATE_NAMES[b_upd].capitalize()} vs {UPDATE_NAMES[a_upd]}", "", f"A = {UPDATE_NAMES[a_upd]} ({a_upd}), B = {UPDATE_NAMES[b_upd]} ({b_upd}).", "",
+                "| Communities | Precutting | Separator | Instances (both optimal) | Time A / B | Nodes A / B | A faster / B faster | Time limit only A / only B / both |",
+                "| --- | --- | --- | --- | --- | --- | --- | --- |"]
+        for g in groups:
+            for pre in (0, 1):
+                for sep in (1, 0):
+                    st = ratio_stats(results, (1, pre, sep, a_upd), (1, pre, sep, b_upd), g)
+                    if st["n"] == 0:
+                        continue
+                    out.append(f"| {g} | {'yes' if pre else 'no'} | {sep} | {st['n']} ({st['opt']}) | {fmt(st['time'])} | {fmt(st['nodes'])} | "
+                               f"{st['a_faster']} / {st['b_faster']} | {st['tl'][0]} / {st['tl'][1]} / {st['tl'][2]} |")
+        out.append("")
+    # The times per instance, so that you can see where the differences come from
+    out += ["## Time (s) and nodes per instance, no precutting", "", "`*` is a run that hit the time limit.", ""]
+    for sep in (1, 0):
+        out += [f"### Separator {sep}", "", "| Instance | " + " | ".join(UPDATE_NAMES[u] for u in (0, 1, 2)) + " |", "|---|---|---|---|"]
+        for inst in instances_sorted(results):
+            cells = []
+            for u in (0, 1, 2):
+                r = results[inst].get((1, 0, sep, u))
+                cells.append(fmt_run(r) + ("" if not usable(r) or r["nodes"] is None else f" / {r['nodes']}"))
+            if any(c not in ("-", "skip") for c in cells):
+                out.append(f"| {inst} | " + " | ".join(cells) + " |")
+        out.append("")
+    return out
+
+
 def plot_question(results : dict, name : str, q : dict, groups : list, out_dir : Path, time_limit : float) -> Path:
     '''
     Time (top) and how far below the best known solution (bottom) against the number of facilities, one column for each number of communities.
@@ -401,10 +463,11 @@ def main() -> None:
     text = "\n".join(report)
     (out_dir / "report.md").write_text(text)
     print(text)
+    (out_dir / "update_comparison.md").write_text("\n".join(update_comparison_report(results, groups)))
 
     save_files(results, out_dir)
     plots = [plot_question(results, name, q, groups, out_dir, args.time_limit) for name, q in QUESTIONS.items()] + [plot_overview(results, groups, out_dir, args.time_limit)]
-    print("\nFiles in", out_dir, ":", ", ".join(p.name for p in plots), ", report.md, all_runs.csv, results.json")
+    print("\nFiles in", out_dir, ":", ", ".join(p.name for p in plots), ", report.md, update_comparison.md, all_runs.csv, results.json")
     return None
 
 
